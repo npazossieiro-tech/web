@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="gl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTINELA ATLÁNTICA AI | Startup Security</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* PALETA CHIC / STARTUP VIBE */
+            --c-purple: #8b5cf6;
+            --c-pink: #ec4899;
+            --c-cyan: #06b6d4;
+            --bg-light: #fafafa;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --font-main: 'Outfit', sans-serif;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        body { background-color: var(--bg-light); color: var(--text-main); font-family: var(--font-main); overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 8px; background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--c-purple); }
+
+        .mono { font-family: var(--font-code); }
+        .gradient-text { background: linear-gradient(135deg, var(--c-purple), var(--c-pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .gradient-bg { background: linear-gradient(135deg, var(--c-purple), var(--c-pink)); }
+
+        /* TARJETAS Y BOTONES CHIC */
+        .chic-card { background: #ffffff; border-radius: 24px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04); border: 1px solid rgba(0,0,0,0.02); transition: all 0.3s ease; overflow: hidden; }
+        .chic-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(139, 92, 246, 0.1); border-color: rgba(236, 72, 153, 0.2); }
+        
+        .btn-chic { background: var(--text-main); color: white; border-radius: 9999px; padding: 14px 32px; font-weight: 700; transition: all 0.3s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border: none; }
+        .btn-chic:hover { transform: scale(1.05); background: linear-gradient(135deg, var(--c-purple), var(--c-pink)); box-shadow: 0 10px 20px rgba(236, 72, 153, 0.2); color: white; }
+        
+        .btn-outline-chic { background: transparent; color: var(--text-main); border: 2px solid var(--text-main); border-radius: 9999px; padding: 12px 30px; font-weight: 700; transition: all 0.3s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+        .btn-outline-chic:hover { background: var(--text-main); color: white; }
+
+        /* GALERÍA MASONRY */
+        .gallery-item { break-inside: avoid; margin-bottom: 1.5rem; position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .gallery-img { width: 100%; display: block; transition: transform 0.7s ease; }
+        .gallery-item:hover .gallery-img { transform: scale(1.05); }
+        .gallery-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); opacity: 0; transition: opacity 0.3s ease; display: flex; flex-direction: column; justify-content: flex-end; padding: 24px; }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+        /* INPUTS Y SLIDERS */
+        .chic-input { width: 100%; background: #f3f4f6; border: 2px solid transparent; border-radius: 16px; padding: 16px; color: var(--text-main); font-size: 0.95rem; transition: all 0.3s ease; outline: none; }
+        .chic-input:focus { background: #ffffff; border-color: var(--c-purple); box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1); }
+        
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: var(--c-pink); cursor: pointer; border: 3px solid #fff; margin-top: -8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: 0.2s; }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; cursor: pointer; background: #e5e7eb; border-radius: 3px; }
+
+        /* SIMULADOR VISIÓN (Adaptado a Chic) */
+        .scan-laser { position: absolute; width: 100%; height: 2px; background: var(--c-pink); box-shadow: 0 0 20px var(--c-pink); opacity: 0.8; top: 0; animation: scan 3s linear infinite; z-index: 10; pointer-events: none; }
+        .bbox { position: absolute; border: 2px solid; background: rgba(255,255,255,0.1); box-shadow: 0 0 15px currentColor; border-radius: 8px; }
+        .bbox-label { position: absolute; top: -25px; left: -2px; background: currentColor; color: white; font-family: var(--font-main); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+
+        /* TABS CATÁLOGO */
+        .tab-btn { padding: 1rem 2rem; border-bottom: 3px solid transparent; color: var(--text-muted); font-weight: 700; transition: 0.3s; cursor: pointer; text-transform: uppercase; font-size: 13px; letter-spacing: 1px; }
+        .tab-btn:hover { color: var(--text-main); }
+        .tab-btn.active { border-bottom-color: var(--c-purple); color: var(--c-purple); }
+
+        /* TERMINAL MODERNO MAC-STYLE */
+        .terminal-chic { background: #1e1e2e; border-radius: 16px; font-family: var(--font-code); font-size: 12px; padding: 1.5rem; height: 300px; overflow-y: auto; color: #a6accd; box-shadow: inset 0 2px 10px rgba(0,0,0,0.2); }
+        .terminal-header { background: #11111b; padding: 10px 15px; border-radius: 16px 16px 0 0; display: flex; gap: 6px; }
+        .mac-dot { width: 12px; height: 12px; border-radius: 50%; }
+        
+        /* MODALES */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.8); backdrop-filter: blur(8px); z-index: 9999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.3s; }
+        .modal-overlay.open { opacity: 1; pointer-events: auto; }
+        .modal-content { background: white; border-radius: 24px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; padding: 2rem; transform: scale(0.95); transition: 0.3s; box-shadow: 0 20px 50px rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.05); }
+        .modal-overlay.open .modal-content { transform: scale(1); }
+
+        /* ANIMACIONES */
+        @keyframes scan { 0% { top: -10%; } 100% { top: 110%; } }
+        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        @keyframes pulse-border { 0% { border-width: 2px; opacity: 0.8; } 50% { border-width: 4px; opacity: 1; } 100% { border-width: 2px; opacity: 0.8; } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="fixed top-0 w-full h-8 gradient-bg z-[100] flex items-center overflow-hidden text-white shadow-md">
+        <div class="whitespace-nowrap animate-[ticker_40s_linear_infinite] flex gap-12 font-mono text-[11px] font-bold tracking-widest uppercase">
+            <span>🚀 SISTEMA ONLINE</span>
+            <span>📍 NODO SANTIAGO: 2ms LATENCY</span>
+            <span>📍 NODO CORUÑA: 3ms LATENCY</span>
+            <span>🛡️ ALERTAS: 0 ACTIVAS</span>
+            <span>✨ INTEGRADORES OFICIAIS SMARTPOS</span>
+            <span>🚀 SISTEMA ONLINE</span>
+            <span>📍 NODO SANTIAGO: 2ms LATENCY</span>
+        </div>
+    </div>
+
+    <nav class="fixed top-8 w-full z-50 bg-white/80 backdrop-blur-lg border-b border-gray-100 h-20 transition-all duration-300">
+        <div class="max-w-[1800px] mx-auto px-6 h-full flex justify-between items-center">
+            
+            <div class="flex items-center gap-3 cursor-pointer" onclick="window.scrollTo(0,0)">
+                <div class="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center text-white shadow-lg">
+                    <i class="fas fa-shield-halved text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-tight text-gray-900 leading-none" style="font-family: var(--font-display);">SENTINELA</h1>
+                    <span class="text-[10px] font-bold text-pink-500 tracking-widest uppercase">Atlántica AI</span>
+                </div>
+            </div>
+
+            <div class="hidden xl:flex gap-8 text-sm font-bold text-gray-500">
+                <a href="#about" class="hover:text-purple-600 transition" data-lang-key="nav_about">A Startup</a>
+                <a href="#catalog" class="hover:text-purple-600 transition" data-lang-key="nav_cat">Catálogo</a>
+                <a href="#dashboard" class="hover:text-purple-600 transition" data-lang-key="nav_dash">Dashboard</a>
+                <a href="#audit" class="hover:text-pink-500 transition text-gray-900" data-lang-key="nav_audit">Auditoría</a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="hidden md:block text-right font-mono text-[10px]">
+                    <div class="text-purple-600 font-bold" id="live-clock">00:00:00</div>
+                </div>
+                <div class="flex bg-gray-100 rounded-full p-1">
+                    <button class="px-3 py-1 text-xs font-bold rounded-full bg-white shadow text-gray-900 lang-btn" onclick="changeLang('gl', this)">GL</button>
+                    <button class="px-3 py-1 text-xs font-bold rounded-full text-gray-500 hover:text-gray-900 lang-btn" onclick="changeLang('es', this)">ES</button>
+                    <button class="px-3 py-1 text-xs font-bold rounded-full text-gray-500 hover:text-gray-900 lang-btn" onclick="changeLang('en', this)">EN</button>
+                </div>
+                <button class="btn-chic !py-2 !px-4 !text-xs shadow-lg" onclick="document.getElementById('catalog').scrollIntoView()">
+                    <i class="fas fa-shopping-cart"></i> (<span id="cart-count">0</span>)
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative pt-36 pb-20 lg:pt-40 lg:pb-24 px-6 overflow-hidden bg-white min-h-[90vh] flex items-center">
+        <div class="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] rounded-full bg-purple-200 blur-3xl opacity-40 mix-blend-multiply -z-10"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] rounded-full bg-pink-200 blur-3xl opacity-40 mix-blend-multiply -z-10"></div>
+
+        <div class="max-w-[1800px] mx-auto grid lg:grid-cols-2 gap-16 items-center w-full">
+            <div>
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-50 text-purple-600 text-xs font-bold tracking-wide uppercase mb-6 border border-purple-100 shadow-sm">
+                    <span class="w-2 h-2 bg-pink-500 rounded-full animate-pulse"></span>
+                    <span data-lang-key="badge_hero">Nova Startup Tecnolóxica Galega</span>
+                </div>
+                
+                <h1 class="text-6xl md:text-8xl font-black text-gray-900 leading-[1.1] tracking-tight mb-6" style="font-family: var(--font-display);">
+                    <span data-lang-key="hero_title_1">Seguridade invisible,</span><br>
+                    <span class="gradient-text" data-lang-key="hero_title_2">intelixencia real.</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-gray-500 max-w-xl font-medium leading-relaxed mb-8" data-lang-key="hero_desc">
+                    Esquece as vellas alarmas. A nosa IA analiza clientes, detecta produtos e protexe a túa caixa en tempo real sen subir datos á nube. Moderno, privado e incriblemente seguro.
+                </p>
+                
+                <div class="flex gap-4">
+                    <button class="btn-chic" onclick="document.getElementById('catalog').scrollIntoView()">
+                        <span data-lang-key="btn_audit">Ver Catálogo</span>
+                    </button>
+                    <button class="btn-outline-chic">
+                        <i class="fas fa-play text-pink-500"></i> <span data-lang-key="btn_dossier">Dossier Técnico</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative group chic-card p-3 shadow-2xl rotate-1 hover:rotate-0 transition-transform duration-500">
+                <div class="absolute -top-4 -right-4 bg-white rounded-2xl shadow-xl p-3 flex gap-3 items-center z-20 border border-gray-100">
+                    <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white"><i class="fas fa-brain"></i></div>
+                    <div>
+                        <div class="text-xs font-bold text-gray-900">Motor ViSIA Core</div>
+                        <div class="text-[10px] text-pink-500 font-bold">Procesando a 0.02s</div>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl overflow-hidden relative aspect-[4/3] bg-gray-100">
+                    <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=1200" class="w-full h-full object-cover">
+                    <div class="scan-laser"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+
+                    <div class="bbox" style="top: 35%; left: 15%; width: 20%; height: 40%; color: var(--c-purple); animation: pulse-border 2s infinite;">
+                        <div class="bbox-label">CLIENTE #882</div>
+                        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white text-purple-600 text-[9px] px-2 py-1 rounded-full font-bold shadow">ID OK</div>
+                    </div>
+
+                    <div class="bbox" style="top: 60%; left: 48%; width: 12%; height: 18%; color: var(--c-cyan);">
+                        <div class="bbox-label">ITEM: PRATO</div>
+                    </div>
+
+                    <div class="bbox" style="top: 25%; right: 5%; width: 25%; height: 35%; color: var(--c-pink); border-width: 3px;">
+                        <div class="bbox-label">ZONA TPV</div>
+                        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 bg-pink-500 text-white text-[9px] px-3 py-1 rounded-full font-bold shadow-lg animate-bounce">CAIXA ACTIVA</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="about" class="py-20 px-6 bg-purple-50 border-y border-purple-100">
+        <div class="max-w-6xl mx-auto">
+            <div class="chic-card p-8 md:p-12 flex flex-col md:flex-row gap-12 items-center bg-white">
+                <div class="md:w-1/2 w-full">
+                    <img src="ChatGPT Image 18 feb 2026, 18_16_55.png" onerror="this.src='https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800'" class="w-full h-[350px] object-cover rounded-3xl shadow-lg" alt="Sentinela Tech">
+                </div>
+                <div class="md:w-1/2">
+                    <div class="w-16 h-16 rounded-2xl bg-pink-100 flex items-center justify-center text-pink-500 text-3xl mb-6"><i class="fas fa-rocket"></i></div>
+                    <h2 class="text-3xl font-black text-gray-900 mb-4" style="font-family: var(--font-display);" data-lang-key="about_title">Acabamos de nacer, pero xa estamos cambiando as regras.</h2>
+                    <p class="text-gray-500 leading-relaxed mb-4" data-lang-key="about_desc_1">
+                        Sentinela Atlántica naceu na universidade galega para romper co concepto aburrido e invasivo da seguridade tradicional. Creemos no procesamento local (Edge Computing) para respectar a privacidade.
+                    </p>
+                    <p class="text-gray-500 leading-relaxed" data-lang-key="about_desc_2">
+                        Por iso decidimos crear algo fresco: hardware de deseño incrible e un software impulsado por IA que procesa todo localmente. Moderno, chic e incriblemente seguro.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="bg-gray-50 py-12 border-b border-gray-100">
+        <div class="max-w-[1800px] mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+            <div>
+                <div class="text-4xl font-black gradient-text">24/7</div>
+                <div class="text-xs font-bold text-gray-500 uppercase mt-2" data-lang-key="stat_support">Soporte Activo</div>
+            </div>
+            <div>
+                <div class="text-4xl font-black text-gray-900">0.02s</div>
+                <div class="text-xs font-bold text-gray-500 uppercase mt-2" data-lang-key="stat_latency">Velocidade IA</div>
+            </div>
+            <div>
+                <div class="text-4xl font-black gradient-text">100%</div>
+                <div class="text-xs font-bold text-gray-500 uppercase mt-2" data-lang-key="stat_privacy">Privacidade Local</div>
+            </div>
+            <div>
+                <div class="text-4xl font-black text-gray-900">142</div>
+                <div class="text-xs font-bold text-gray-500 uppercase mt-2" data-lang-key="stat_clients">Locais Protexidos</div>
+            </div>
+        </div>
+    </div>
+
+    <section id="gallery" class="py-24 px-6 bg-white">
+        <div class="max-w-[1800px] mx-auto">
+            <div class="mb-16 text-center">
+                <h2 class="text-4xl font-black text-gray-900 mb-4" data-lang-key="gallery_title">Deseñado para espazos reais</h2>
+                <p class="text-gray-500 text-lg" data-lang-key="gallery_subtitle">Integramos tecnoloxía sen romper a estética do teu local.</p>
+            </div>
+
+            <div class="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
+                <div class="gallery-item group">
+                    <img src="https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=800" class="gallery-img">
+                    <div class="gallery-overlay">
+                        <span class="text-pink-400 text-xs font-bold uppercase tracking-wider mb-1">Retail</span>
+                        <h4 class="text-white font-bold text-xl">Boutique en Vigo</h4>
+                    </div>
+                </div>
+                <div class="gallery-item group">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=800" class="gallery-img h-[400px] object-cover">
+                    <div class="gallery-overlay">
+                        <span class="text-purple-400 text-xs font-bold uppercase tracking-wider mb-1">Hostalaría</span>
+                        <h4 class="text-white font-bold text-xl">Cafetería de Especialidade</h4>
+                    </div>
+                </div>
+                <div class="gallery-item group">
+                    <img src="https://images.unsplash.com/photo-1591405351990-4726e331f141?q=80&w=600" class="gallery-img">
+                    <div class="gallery-overlay">
+                        <span class="text-white text-xs font-bold uppercase tracking-wider mb-1">Hardware Core</span>
+                        <h4 class="text-white font-bold text-xl">O noso Edge Nano</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="catalog" class="py-24 px-6 max-w-[1800px] mx-auto bg-gray-50 rounded-[3rem] border border-gray-100 my-12">
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-black text-gray-900 mb-4" style="font-family: var(--font-display);">Hardware de Autor</h2>
+            <p class="text-gray-500 text-lg">O noso ecosistema de dispositivos deseñados para integrarse no teu local.</p>
+        </div>
+
+        <div class="flex justify-center mb-12 border-b border-gray-200">
+            <button class="tab-btn active" onclick="switchTab('hardware')">HARDWARE</button>
+            <button class="tab-btn" onclick="switchTab('software')">SOFTWARE IA</button>
+            <button class="tab-btn" onclick="switchTab('services')">SERVIZOS</button>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-12 items-start">
+            
+            <div class="lg:col-span-8 xl:col-span-9">
+                <div id="tab-hardware" class="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
+                    <article class="chic-card flex flex-col h-full group">
+                        <div class="relative h-48 overflow-hidden bg-gray-100">
+                            <span class="absolute top-4 right-4 bg-pink-500 text-white text-[10px] font-bold px-3 py-1 rounded-full z-10 shadow-md">TOP VENTAS</span>
+                            <img src="https://images.unsplash.com/photo-1557597774-9d2739f85a94?q=80&w=600" class="w-full h-full object-cover mix-blend-multiply group-hover:scale-110 transition duration-500">
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2">ViSIA Cam 4K</h3>
+                            <p class="text-sm text-gray-500 mb-6 flex-grow">Lente Sony Starvis con visión nocturna a cor e micrófono integrado. Deseño minimalista.</p>
+                            <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+                                <div class="text-2xl font-black text-purple-600">249€</div>
+                                <button class="btn-chic !py-2 !px-4 !text-xs" onclick="addToCart('ViSIA Cam 4K', 249)">Engadir <i class="fas fa-plus"></i></button>
+                            </div>
+                            <button class="text-xs text-gray-400 font-bold hover:text-purple-600 mt-4 text-center w-full transition" onclick="openModal('cam4k')">Ver Ficha Técnica</button>
+                        </div>
+                    </article>
+
+                    <article class="chic-card flex flex-col h-full group">
+                        <div class="relative h-48 overflow-hidden bg-gray-100 flex items-center justify-center">
+                            <span class="absolute top-4 right-4 bg-purple-600 text-white text-[10px] font-bold px-3 py-1 rounded-full z-10 shadow-md">CEREBRO AI</span>
+                            <img src="https://images.unsplash.com/photo-1591405351990-4726e331f141?q=80&w=600" class="w-full h-full object-cover mix-blend-multiply group-hover:scale-110 transition duration-500">
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2">Edge Nano Server</h3>
+                            <p class="text-sm text-gray-500 mb-6 flex-grow">Procesa a intelixencia artificial no teu local. Privacidade total e 0 latencia. 2TB NVMe.</p>
+                            <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+                                <div class="text-2xl font-black text-purple-600">800€</div>
+                                <button class="btn-chic !py-2 !px-4 !text-xs" onclick="addToCart('Edge Nano Server', 800)">Engadir <i class="fas fa-plus"></i></button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="chic-card flex flex-col h-full group">
+                        <div class="relative h-48 overflow-hidden bg-gray-100">
+                            <img src="https://images.unsplash.com/photo-1556742049-0cfed4f7a07d?q=80&w=600" class="w-full h-full object-cover mix-blend-multiply group-hover:scale-110 transition duration-500">
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2">SmartPOS Link</h3>
+                            <p class="text-sm text-gray-500 mb-6 flex-grow">Conecta o teu TPV co sistema de vídeo para detectar tickets pantasma ao instante.</p>
+                            <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+                                <div class="text-2xl font-black text-purple-600">899€</div>
+                                <button class="btn-chic !py-2 !px-4 !text-xs" onclick="addToCart('SmartPOS Link', 899)">Engadir <i class="fas fa-plus"></i></button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <div id="tab-software" class="hidden grid md:grid-cols-2 gap-8">
+                    <div class="chic-card p-8 border-l-4 border-l-purple-500">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">Licenza ViSIA Pro</h3>
+                        <p class="text-gray-500 mb-6">Suscrición mensual para o motor de IA. Inclúe App móbil ilimitada e mapas de calor.</p>
+                        <div class="flex justify-between items-center">
+                            <div class="text-3xl font-black text-gray-900">59€<span class="text-sm text-gray-500">/mes</span></div>
+                            <button class="btn-chic" onclick="addToCart('Suscrición ViSIA Pro', 59)">Engadir</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-services" class="hidden grid md:grid-cols-2 gap-8">
+                    <div class="chic-card p-8 border-l-4 border-l-pink-500">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-2">Instalación Premium</h3>
+                        <p class="text-gray-500 mb-6">Despregue técnico on-site polos nosos enxeñeiros. Cableado oculto e formación.</p>
+                        <div class="flex justify-between items-center">
+                            <div class="text-3xl font-black text-gray-900">450€<span class="text-sm text-gray-500">/día</span></div>
+                            <button class="btn-chic" onclick="addToCart('Instalación Enxeñería', 450)">Engadir</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 xl:col-span-3">
+                <div class="chic-card p-6 sticky top-28 border-2 border-purple-100 bg-white shadow-xl">
+                    <h4 class="text-sm font-bold text-purple-600 uppercase mb-4 flex items-center gap-2"><i class="fas fa-receipt"></i> O teu Proxecto</h4>
+                    
+                    <div id="cart-items" class="space-y-3 mb-6 min-h-[100px] text-sm font-medium text-gray-700">
+                        <p class="text-gray-400 italic text-center py-4">A cesta está baleira.</p>
+                    </div>
+
+                    <div class="border-t-2 border-dashed border-purple-200 pt-4 mt-4 flex justify-between items-end">
+                        <span class="text-gray-500 font-bold text-sm">TOTAL EST.</span>
+                        <span id="cart-total" class="text-3xl font-black text-gray-900">0€</span>
+                    </div>
+                    <div class="text-[10px] text-gray-400 text-right mt-1 mb-6">*Prezos sen IVE</div>
+
+                    <button class="btn-chic w-full shadow-lg shadow-purple-200" onclick="alert('Xerando orzamento en PDF...')">Solicitar Orzamento</button>
+                    <button class="btn-outline-chic w-full mt-3 !text-xs !border-gray-300" onclick="clearCart()">Baleirar cesta</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="dashboard" class="py-24 px-6 bg-gray-900 text-white rounded-[3rem] mx-4 my-12 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-600 rounded-full blur-[100px] opacity-20"></div>
+
+        <div class="max-w-[1600px] mx-auto relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                <div>
+                    <span class="text-pink-400 text-xs font-bold uppercase tracking-widest mb-2 block">Software Propietario</span>
+                    <h3 class="text-4xl font-black" style="font-family: var(--font-display);">Centro de Control</h3>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-4 gap-8">
+                <div class="lg:col-span-1 flex flex-col bg-[#11111b] rounded-2xl border border-gray-700 overflow-hidden shadow-2xl">
+                    <div class="terminal-header border-b border-gray-800">
+                        <div class="mac-dot bg-red-500"></div><div class="mac-dot bg-yellow-500"></div><div class="mac-dot bg-green-500"></div>
+                        <span class="ml-4 text-[10px] text-gray-500 mono">server@sentinela:~</span>
+                    </div>
+                    <div id="terminal-output" class="terminal-chic p-4 flex-grow"></div>
+                </div>
+
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700">
+                            <span class="text-[10px] text-gray-400 font-bold uppercase block mb-2">Ameazas Bloqueadas</span>
+                            <div class="text-4xl font-black text-pink-500">12</div>
+                        </div>
+                        <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700">
+                            <span class="text-[10px] text-gray-400 font-bold uppercase block mb-2">Aforro Estimado 2026</span>
+                            <div class="text-4xl font-black text-purple-400" id="roi-display">0€</div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700 h-[250px] flex items-center justify-center w-full">
+                        <canvas id="roiChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1 space-y-6">
+                     <div class="bg-gray-800 p-6 rounded-2xl border border-gray-700">
+                        <h4 class="text-sm font-bold text-white mb-6 border-b border-gray-700 pb-2">Rendemento NPU</h4>
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between text-xs mb-2 font-mono text-gray-400"><span>CARGA AI</span><span class="text-purple-400 font-bold">42%</span></div>
+                                <div class="w-full bg-gray-900 rounded-full h-2"><div class="bg-gradient-to-r from-purple-600 to-pink-500 h-2 rounded-full w-[42%]"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-2 font-mono text-gray-400"><span>TEMPERATURA</span><span class="text-green-400 font-bold">45°C</span></div>
+                                <div class="w-full bg-gray-900 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full w-[60%]"></div></div>
+                            </div>
+                        </div>
+                     </div>
+
+                     <button id="btn-lockdown" class="w-full bg-red-500/10 border-2 border-red-500/50 hover:bg-red-500 text-red-500 hover:text-white p-6 rounded-2xl transition-all duration-300 group flex flex-col items-center justify-center gap-3 h-[130px]">
+                         <i class="fas fa-lock text-3xl group-hover:scale-110 transition-transform"></i>
+                         <span class="text-sm font-black uppercase tracking-widest">Bloqueo Total</span>
+                     </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="calculator" class="py-24 px-6 bg-white">
+        <div class="max-w-4xl mx-auto">
+            <h3 class="text-4xl font-black text-gray-900 text-center mb-16" style="font-family: var(--font-display);">Simulador Rápido</h3>
+            
+            <div class="chic-card p-10 bg-purple-50/50 border-purple-100">
+                <div class="space-y-12 mb-12">
+                    <div>
+                        <div class="flex justify-between font-bold text-gray-900 mb-4">
+                            <span class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-pink-100 text-pink-500 flex items-center justify-center"><i class="fas fa-camera"></i></div> Cámaras Intelixentes</span>
+                            <span id="cam-val" class="text-2xl font-black text-pink-500">4</span>
+                        </div>
+                        <input type="range" id="cam-input" min="1" max="32" value="4" oninput="calculate()">
+                    </div>
+                    <div>
+                        <div class="flex justify-between font-bold text-gray-900 mb-4">
+                            <span class="flex items-center gap-2"><div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center"><i class="fas fa-cash-register"></i></div> TPVs Integrados</span>
+                            <span id="pos-val" class="text-2xl font-black text-purple-600">1</span>
+                        </div>
+                        <input type="range" id="pos-input" min="0" max="10" value="1" oninput="calculate()">
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-6 border-t border-purple-200 pt-8">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <span class="text-xs font-bold text-gray-500 uppercase block mb-1">Inversión Equipamento</span>
+                        <div class="text-4xl font-black text-gray-900" id="total-hw">0€</div>
+                        <span class="text-[10px] text-green-500 font-bold mt-2 block">+ Servidor Incluído</span>
+                    </div>
+                    <div class="gradient-bg p-6 rounded-2xl shadow-lg text-white">
+                        <span class="text-xs font-bold text-white/80 uppercase block mb-1">Cuota SaaS Mensual</span>
+                        <div class="text-4xl font-black" id="total-saas">0€</div>
+                        <span class="text-[10px] text-white/80 mt-2 block">Licenzas e App incluídas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="audit" class="bg-gray-50 py-24 border-t border-gray-100">
+        <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16">
+            
+            <div>
+                <h3 class="text-3xl font-black text-gray-900 mb-4" data-lang-key="contact_title">Imos estudar o teu caso.</h3>
+                <p class="text-gray-500 mb-8" data-lang-key="contact_desc">Sendo unha startup, gústanos facer as cousas de preto. Déixanos os teus datos e falamos.</p>
+                <form class="space-y-4 chic-card p-8" onsubmit="event.preventDefault(); alert('Graciñas! Falamos axiña.'); this.reset();">
+                    <input type="text" placeholder="Nome / Empresa" class="chic-input">
+                    <input type="email" placeholder="Email corporativo" class="chic-input">
+                    <textarea placeholder="Fálanos do teu negocio..." class="chic-input h-24 resize-none"></textarea>
+                    <button class="btn-chic w-full mt-2" data-lang-key="form_btn">Enviar Solicitude</button>
+                </form>
+            </div>
+
+            <div>
+                <h3 class="text-3xl font-black text-gray-900 mb-8" data-lang-key="reviews_title">O que din de nós</h3>
+                <div class="chic-card p-6 mb-8 border-l-4 border-pink-500">
+                    <div class="flex text-pink-500 text-sm mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <p class="text-gray-600 font-medium italic text-sm">"Apostar por esta xente nova foi un acerto. A app no móbil vai como un tiro e o deseño das cámaras queda xenial na nosa tenda."</p>
+                    <div class="text-xs font-bold mt-2 text-gray-900">- María S. (Boutique de Roupa)</div>
+                </div>
+
+                <h3 class="text-2xl font-black text-gray-900 mb-4 mt-12">Sedes Operativas</h3>
+                <div class="space-y-4">
+                    <div class="chic-card p-4 flex items-center gap-4 hover:border-pink-300">
+                        <div class="w-10 h-10 rounded-full bg-pink-100 text-pink-500 flex items-center justify-center shrink-0"><i class="fas fa-map-marker-alt"></i></div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-sm">Santiago (Loxística)</h4>
+                            <p class="text-xs text-gray-500">Polígono do Tambre.</p>
+                        </div>
+                    </div>
+                    <div class="chic-card p-4 flex items-center gap-4 hover:border-purple-300">
+                        <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center shrink-0"><i class="fas fa-code"></i></div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 text-sm">A Coruña (I+D+i)</h4>
+                            <p class="text-xs text-gray-500">Cidade das TIC.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <footer class="bg-gray-900 pt-16 pb-8 px-6 text-gray-400">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div>
+                <h2 class="text-2xl font-black text-white tracking-tight" style="font-family: var(--font-display);">SENTINELA</h2>
+                <p class="text-xs mt-2">Startup de Intelixencia Artificial. Deseñado en Galicia.</p>
+            </div>
+            <div class="flex gap-6 text-sm font-bold">
+                <a href="#" class="hover:text-white transition">Aviso Legal</a>
+                <a href="#" class="hover:text-white transition">Privacidade</a>
+                <a href="#" class="hover:text-white transition">Cookies</a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="modal-cam4k" class="modal-overlay">
+        <div class="modal-content relative">
+            <button class="absolute top-6 right-6 w-10 h-10 bg-gray-100 rounded-full text-gray-500 hover:bg-pink-100 hover:text-pink-500 flex items-center justify-center transition" onclick="closeModals()"><i class="fas fa-times"></i></button>
+            <div class="grid md:grid-cols-2 gap-10">
+                <img src="https://images.unsplash.com/photo-1557597774-9d2739f85a94?q=80&w=600" class="w-full rounded-2xl">
+                <div>
+                    <h2 class="text-3xl font-black text-gray-900 mb-2">ViSIA Cam 4K</h2>
+                    <div class="text-purple-600 font-black text-2xl mb-6">249,00 €</div>
+                    <p class="text-gray-500 mb-8">A cámara deseñada para que non pareza unha cámara. Elegante, lixeira e cunha lente Sony Starvis que ve na escuridade a toda cor.</p>
+                    <button class="btn-chic w-full" onclick="addToCart('ViSIA Cam 4K', 249); closeModals()">Engadir á Cesta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. RELOXO ---
+        setInterval(() => {
+            const el = document.getElementById('live-clock');
+            if(el) el.innerText = new Date().toLocaleTimeString('gl-ES');
+        }, 1000);
+
+        // --- 2. CALCULADORA RÁPIDA DE PREZOS ---
+        function calculate() {
+            const camsEl = document.getElementById('cam-input');
+            const posEl = document.getElementById('pos-input');
+            if(!camsEl || !posEl) return;
+
+            const cams = parseInt(camsEl.value);
+            const pos = parseInt(posEl.value);
+            const planBase = 59; // Pro plan base
+            
+            document.getElementById('cam-val').innerText = cams;
+            document.getElementById('pos-val').innerText = pos;
+
+            const hwTotal = 800 + (cams * 249) + (pos * 899);
+            const saasTotal = planBase + (cams * 15) + (pos * 30);
+
+            document.getElementById('total-hw').innerText = hwTotal.toLocaleString('de-DE') + "€";
+            document.getElementById('total-saas').innerText = saasTotal.toLocaleString('de-DE') + "€";
+        }
+        calculate();
+
+        // --- 3. TABS DO CATÁLOGO ---
+        function switchTab(tabName) {
+            document.getElementById('tab-hardware').classList.add('hidden');
+            document.getElementById('tab-software').classList.add('hidden');
+            document.getElementById('tab-services').classList.add('hidden');
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // --- 4. CARRIÑO DE COMPRA LÓXICA ---
+        let cart = [];
+        
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartUI();
+            
+            // Animación de botón confirmación
+            const btn = event.currentTarget;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i>';
+            btn.classList.add('!bg-green-500', 'text-white');
+            setTimeout(() => { 
+                btn.innerHTML = originalText; 
+                btn.classList.remove('!bg-green-500', 'text-white'); 
+            }, 1000);
+        }
+        
+        function clearCart() { 
+            cart = []; 
+            updateCartUI(); 
+        }
+        
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            const countEl = document.getElementById('cart-count');
+            
+            if(!container) return;
+
+            countEl.innerText = cart.length;
+            container.innerHTML = '';
+            let total = 0;
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 italic text-center py-4">A cesta está baleira.</p>';
+            } else {
+                cart.forEach(item => {
+                    total += item.price;
+                    container.innerHTML += `<div class="flex justify-between border-b border-gray-200 pb-2"><span>${item.name}</span><span class="font-bold">${item.price}€</span></div>`;
+                });
+            }
+            totalEl.innerText = total.toLocaleString('gl-ES') + '€';
+        }
+
+        // --- 5. PANEL DE CONTROL (TERMINAL E GRÁFICA) ---
+        // Simulación Terminal
+        const terminal = document.getElementById('terminal-output');
+        const logs = [
+            "Conectando con NPU local...", 
+            "Análise facial: 0 incidencias", 
+            "SmartPOS: Transacción 2.40€ OK", 
+            "Backups cifrados subidos", 
+            "Actualización ViSIA 14.0 instalada"
+        ];
+        
+        if (terminal) {
+            setInterval(() => {
+                const log = document.createElement('div');
+                log.className = "mb-1 border-b border-gray-800 pb-1 opacity-80";
+                log.innerHTML = `<span class="text-pink-500">[${new Date().toLocaleTimeString()}]</span> ${logs[Math.floor(Math.random()*logs.length)]}`;
+                terminal.prepend(log);
+                if(terminal.children.length > 8) terminal.lastChild.remove();
+            }, 2000);
+        }
+
+        // Gráfica ROI (Chart.js)
+        const canvasElement = document.getElementById('roiChart');
+        if (canvasElement) {
+            const ctxChart = canvasElement.getContext('2d');
+            const gradient = ctxChart.createLinearGradient(0, 0, 0, 250);
+            gradient.addColorStop(0, 'rgba(236, 72, 153, 0.5)'); // Rosa
+            gradient.addColorStop(1, 'rgba(139, 92, 246, 0.0)'); // Morado
+            
+            new Chart(ctxChart, { 
+                type: 'line', 
+                data: { 
+                    labels: ['Xan', 'Feb', 'Mar', 'Abr', 'Mai', 'Xuñ'], 
+                    datasets: [{ 
+                        data: [500, 1200, 2400, 3800, 5100, 6900], 
+                        borderColor: '#ec4899', 
+                        backgroundColor: gradient, 
+                        fill: true, 
+                        tension: 0.4, 
+                        borderWidth: 3 
+                    }] 
+                }, 
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    plugins: { legend: { display: false } }, 
+                    scales: { x: { display: false }, y: { display: false } }, 
+                    elements:{ point:{ radius:0 } } 
+                } 
+            });
+
+            // Animación números ROI
+            let roi = 0; 
+            const roiDisplay = document.getElementById('roi-display');
+            if(roiDisplay) {
+                setInterval(() => { 
+                    if(roi < 6900) { 
+                        roi+=100; 
+                        roiDisplay.innerText = roi + "€"; 
+                    } 
+                }, 20);
+            }
+        }
+
+        // Botón Bloqueo Emerxencia
+        const btnLock = document.getElementById('btn-lockdown');
+        if(btnLock) {
+            btnLock.addEventListener('click', () => {
+                if(confirm("BLOQUEO DE EMERXENCIA: Confirmar peche de portas e aviso policial?")) {
+                    document.body.style.filter = "grayscale(1) contrast(1.2)";
+                    alert("SISTEMA BLOQUEADO. AVISANDO ÁS AUTORIDADES.");
+                }
+            });
+        }
+
+        // --- 6. MODAIS (Fichas Técnicas) ---
+        function openModal(id) { 
+            const m = document.getElementById('modal-' + id);
+            if(m) {
+                m.classList.add('open'); 
+                document.body.style.overflow = 'hidden'; 
+            }
+        }
+        function closeModals() { 
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open')); 
+            document.body.style.overflow = 'auto'; 
+        }
+
+        // --- 7. SISTEMA MULTI-IDIOMA (Dicionario Completo) ---
+        const TRANSLATIONS = {
+            es: {
+                nav_about: "La Startup", nav_cat: "Catálogo", nav_dash: "Dashboard", nav_audit: "Auditoría", nav_reviews: "Opiniones",
+                badge_hero: "Nueva Startup Tecnológica Gallega",
+                hero_title_1: "Seguridad invisible,", hero_title_2: "inteligencia real.",
+                hero_desc: "Olvida las viejas alarmas. Creamos sistemas de IA que entienden lo que pasa en tu negocio sin necesidad de subir tus datos a la nube.",
+                btn_audit: "Hablar con un Ingeniero", btn_dossier: "Ver cómo funciona",
+                about_title: "Acabamos de nacer, pero ya estamos cambiando las reglas.",
+                about_desc_1: "Sentinela Atlántica es una nueva startup nacida del talento universitario gallego. Vimos que la seguridad tradicional era anticuada, cara e invasiva con la privacidad.",
+                about_desc_2: "Por eso decidimos crear algo fresco: hardware de diseño increíble y un software impulsado por IA que procesa todo localmente. Moderno, chic e increíblemente seguro.",
+                stat_support: "Soporte Activo", stat_latency: "Velocidad IA", stat_privacy: "Privacidad Local", stat_clients: "Locales Protegidos",
+                gallery_title: "Diseñado para espacios reales", gallery_subtitle: "Integramos tecnología sin romper la estética de tu local.",
+                contact_title: "Vamos a estudiar tu caso.",
+                contact_desc: "Al ser una startup, nos gusta hacer las cosas de cerca. Déjanos tus datos y uno de nuestros fundadores o ingenieros contactará contigo para ver cómo nuestra IA puede ayudarte.",
+                form_title: "Solicitar Contacto", form_btn: "Enviar Mensaje",
+                reviews_title: "Lo que dicen nuestros primeros clientes", leave_review: "¿Tienes Sentinela? Deja tu opinión"
+            },
+            en: {
+                nav_about: "The Startup", nav_cat: "Catalog", nav_dash: "Dashboard", nav_audit: "Audit", nav_reviews: "Reviews",
+                badge_hero: "New Galician Tech Startup",
+                hero_title_1: "Invisible security,", hero_title_2: "real intelligence.",
+                hero_desc: "Forget outdated alarms. We build AI systems that understand your business without uploading your private data to the cloud.",
+                btn_audit: "Talk to an Engineer", btn_dossier: "See how it works",
+                about_title: "We just launched, but we are already changing the game.",
+                about_desc_1: "Sentinela Atlántica is a fresh startup born from Galician university talent. We saw that traditional security was outdated, expensive, and invasive.",
+                about_desc_2: "That's why we built something new: beautifully designed hardware and AI software that processes everything locally. Modern, chic, and incredibly safe.",
+                stat_support: "Active Support", stat_latency: "AI Speed", stat_privacy: "Local Privacy", stat_clients: "Protected Venues",
+                gallery_title: "Designed for real spaces", gallery_subtitle: "We integrate technology without ruining your venue's aesthetics.",
+                contact_title: "Let's study your case.",
+                contact_desc: "As a startup, we love to stay close. Leave us your info and one of our founders or engineers will reach out to see how our AI can help you.",
+                form_title: "Request Contact", form_btn: "Send Message",
+                reviews_title: "What our early adopters say", leave_review: "Use Sentinela? Leave a review"
+            },
+            gl: {
+                nav_about: "A Startup", nav_cat: "Catálogo", nav_dash: "Dashboard", nav_audit: "Auditoría", nav_reviews: "Opinións",
+                badge_hero: "Nova Startup Tecnolóxica Galega",
+                hero_title_1: "Seguridade invisible,", hero_title_2: "intelixencia real.",
+                hero_desc: "Esquece as vellas alarmas. Creamos sistemas de IA que entenden o que pasa no teu negocio sen necesidade de subir os teus datos á nube.",
+                btn_audit: "Falar cun Enxeñeiro", btn_dossier: "Ver como funciona",
+                about_title: "Acabamos de nacer, pero xa estamos cambiando as regras.",
+                about_desc_1: "Sentinela Atlántica é unha nova startup nada do talento universitario galego. Vimos que a seguridade tradicional era anticuada, cara e invasiva coa privacidade.",
+                about_desc_2: "Por iso decidimos crear algo fresco: hardware de deseño incrible e un software impulsado por IA que procesa todo localmente. Moderno, chic e incriblemente seguro.",
+                stat_support: "Soporte Activo", stat_latency: "Velocidade IA", stat_privacy: "Privacidade Local", stat_clients: "Locais Protexidos",
+                gallery_title: "Deseñado para espazos reais", gallery_subtitle: "Integramos tecnoloxía sen romper a estética do teu local.",
+                contact_title: "Imos estudar o teu caso.",
+                contact_desc: "Sendo unha startup, gústanos facer as cousas de preto. Déixanos os teus datos e un dos nosos fundadores ou enxeñeiros contactará contigo para ver como a nosa IA pode axudarche.",
+                form_title: "Solicitar Contacto", form_btn: "Enviar Mensaxe",
+                reviews_title: "O que din os nosos primeiros clientes", leave_review: "Tes Sentinela? Deixa a túa opinión"
+            }
+        };
+
+        function changeLang(lang, btn) {
+            // Cambio visual botonera pill
+            document.querySelectorAll('.lang-btn').forEach(b => { 
+                b.classList.remove('bg-white', 'text-gray-900', 'shadow'); 
+                b.classList.add('text-gray-500'); 
+            });
+            btn.classList.remove('text-gray-500'); 
+            btn.classList.add('bg-white', 'text-gray-900', 'shadow');
+
+            // Substitución de textos HTML
+            const texts = TRANSLATIONS[lang];
+            document.querySelectorAll('[data-lang-key]').forEach(el => {
+                const key = el.getAttribute('data-lang-key');
+                if (texts[key]) el.innerHTML = texts[key];
+            });
+        }
+    </script>
+</body>
+</html>
+
